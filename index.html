@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Menu Oracle — Dual Theme (Neon + Glass)</title>
+<link rel="icon" href="data:,"/>
+<style>
+  :root{
+    --fg:#eaf0ff; --muted:#b8c1ff; --ok:#34d399; --no:#fb7185;
+    --card-radius:18px; --pad:14px; --shadow:0 18px 60px rgba(0,0,0,.35);
+  }
+  html,body{height:100%}
+  body{margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;color:var(--fg);}
+
+  /* ===== Theme: Cyberpunk Neon ===== */
+  body.theme-cyberpunk{background:
+    radial-gradient(1400px 900px at 20% 10%,rgba(168,85,247,.22),transparent 60%),
+    radial-gradient(1100px 700px at 85% 0%,rgba(59,130,246,.22),transparent 60%),
+    radial-gradient(900px 700px at 30% 100%,rgba(34,211,238,.16),transparent 60%),
+    linear-gradient(180deg,#05050e,#0a0a19 40%,#080812)}
+  .neon-grid{position:fixed;inset:0;pointer-events:none;background-image:
+    linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);
+    background-size:40px 40px;mask-image:radial-gradient(1000px 600px at 40% 10%,#000,transparent 70%)}
+  .card{background:linear-gradient(180deg,rgba(168,85,247,.08),rgba(59,130,246,.08));border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(6px);border-radius:var(--card-radius);padding:var(--pad);box-shadow:var(--shadow)}
+  .btn.primary{background:linear-gradient(90deg,#a855f7,#3b82f6);border:none}
+
+  /* ===== Theme: Glassmorphic ===== */
+  body.theme-glass{background:linear-gradient(135deg,#0b1220 0%,#0e1628 50%,#0b1220 100%)}
+  body.theme-glass .card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(10px)}
+  body.theme-glass .btn.primary{background:rgba(255,255,255,.85);color:#0b1220;border:none}
+
+  .wrap{max-width:1100px;margin:0 auto;padding:22px;position:relative}
+  header{display:flex;align-items:center;justify-content:space-between;gap:14px}
+  .title{display:flex;align-items:center;gap:12px}
+  .logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#a855f7,#3b82f6);filter:drop-shadow(0 0 12px #a855f799)}
+  h1{margin:0;font-size:clamp(22px,2.8vw,34px);letter-spacing:-.02em}
+  .sub{opacity:.8;font-size:13px;margin-top:4px}
+
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .grid{display:grid;grid-template-columns:1fr;gap:16px;margin-top:16px}
+  @media(min-width:980px){.grid{grid-template-columns:1fr 1fr}}
+
+  input,select,button{font:inherit}
+  input[type="number"],input[type="text"],select{background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.2);color:var(--fg);border-radius:12px;padding:10px 12px;outline:none}
+  .btn{appearance:none;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:var(--fg);padding:10px 14px;border-radius:14px;font-weight:700;cursor:pointer;transition:.2s;display:inline-flex;align-items:center;gap:8px}
+  .btn:hover{transform:translateY(-1px)}
+  .btn.ghost{background:transparent}
+  .btn.toggle{min-width:160px}
+
+  .winner{margin-top:14px;padding:14px;border-radius:16px;border:1px solid rgba(255,255,255,.12);background:linear-gradient(90deg,rgba(168,85,247,.22),rgba(59,130,246,.22))}
+  .winner .big{font-size:22px;font-weight:800;letter-spacing:-.02em}
+  .pill{display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px;font-size:12px;border:1px solid}
+  .pill.ok{background:rgba(52,211,153,.12);border-color:rgba(52,211,153,.38)}
+  .pill.no{background:rgba(251,113,133,.12);border-color:rgba(251,113,133,.38)}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  thead{background:rgba(255,255,255,.06)}
+  th,td{padding:10px;border-bottom:1px solid rgba(255,255,255,.08);text-align:left}
+  tbody tr:hover{background:rgba(255,255,255,.04)}
+  .footer{opacity:.8;font-size:12px;margin:16px 0}
+
+  canvas#stars{position:fixed;inset:0;z-index:-1}
+</style>
+</head>
+<body class="theme-cyberpunk">
+<div class="neon-grid"></div>
+<canvas id="stars"></canvas>
+<div class="wrap">
+  <header>
+    <div class="title">
+      <div class="logo"></div>
+      <div>
+        <h1>Menu Oracle</h1>
+        <div class="sub">Easy menu</div>
+      </div>
+    </div>
+    <div class="row">
+      <button id="btnTheme" class="btn toggle">Switch to Glass</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <div class="card">
+      <h2 style="margin:0 0 10px">Budget & Draw</h2>
+      <div class="row" style="align-items:flex-end">
+        <div>
+          <div class="sub">Budget (₹)</div>
+          <input id="budget" type="number" min="0" value="200"/>
+        </div>
+        <div>
+          <div class="sub">Mode</div>
+          <select id="mode">
+            <option value="single">Single item</option>
+            <option value="combo2">Combo (2 items)</option>
+            <option value="combo3">Combo (3 items)</option>
+          </select>
+        </div>
+        <button id="btnSpin" class="btn primary">Randomize</button>
+      </div>
+      <div id="winner"></div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin:0 0 10px">Filters</h2>
+      <div class="row">
+        <select id="fCuisine"><option value="">Cuisine: Any</option></select>
+        <select id="fMeal"><option value="">Meal: Any</option></select>
+        <select id="fSpice"><option value="">Spice: Any</option></select>
+        <select id="fDiet"><option value="">Diet: Any</option></select>
+        <button id="btnReset" class="btn ghost">Reset</button>
+      </div>
+      <div style="margin-top:10px;overflow:auto;border-radius:12px;border:1px solid rgba(255,255,255,.08)">
+        <table id="tbl">
+          <thead>
+            <tr><th>Item</th><th>Price</th><th>Tags</th><th>Eligible</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="footer">Showing <span id="count">0</span> items • Eligible ≤ <span id="eligBudget">₹200</span></div>
+    </div>
+  </div>
+
+  <div class="footer">Powered on-device. No servers. Works as a single file.</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+<script>
+(function(){
+  // ===== Theme toggle =====
+  const btnTheme = document.getElementById('btnTheme');
+  function setTheme(t){
+    document.body.classList.toggle('theme-cyberpunk', t==='cyber');
+    document.body.classList.toggle('theme-glass', t==='glass');
+    btnTheme.textContent = t==='cyber' ? 'Switch to Glass' : 'Switch to Neon';
+    localStorage.setItem('mo-theme', t);
+  }
+  setTheme(localStorage.getItem('mo-theme')||'cyber');
+  btnTheme.addEventListener('click',()=>{
+    setTheme(document.body.classList.contains('theme-cyberpunk')?'glass':'cyber');
+  });
+
+  // ===== Particle/starfield backdrop =====
+  const starCanvas = document.getElementById('stars');
+  const sctx = starCanvas.getContext('2d');
+  function size(){ starCanvas.width=innerWidth; starCanvas.height=innerHeight; }
+  addEventListener('resize',size); size();
+  let stars=[]; function initStars(){stars=new Array(140).fill(0).map(()=>({x:Math.random()*starCanvas.width,y:Math.random()*starCanvas.height,s:Math.random()*1.6+0.2,v:Math.random()*0.35+0.05}))}
+  function drawStars(){ sctx.clearRect(0,0,starCanvas.width,starCanvas.height); for(const st of stars){ sctx.fillStyle='rgba(255,255,255,.85)'; sctx.beginPath(); sctx.arc(st.x,st.y,st.s,0,Math.PI*2); sctx.fill(); st.y+=st.v; if(st.y>starCanvas.height) st.y=-2; } requestAnimationFrame(drawStars); }
+  initStars(); drawStars();
+
+  // ===== Menu (exact from user input) =====
+  const RAW = `Idly, 25, South Indian, Breakfast, Mild, Vegetarian  
+Vadai, 10, South Indian, Snack, Medium, Vegetarian  
+Pongal, 25, South Indian, Breakfast, Mild, Vegetarian  
+Kichadi, 45, South Indian, Breakfast, Mild, Vegetarian  
+Poori Masala, 45, South Indian, Breakfast, Medium, Vegetarian  
+Dosai, 45, South Indian, Breakfast, Mild, Vegetarian  
+Oothappam, 40, South Indian, Breakfast, Mild, Vegetarian  
+Masala Dosai, 55, South Indian, Breakfast, Medium, Vegetarian  
+Podi Dosai, 55, South Indian, Breakfast, Spicy, Vegetarian  
+Rava Dosai, 50, South Indian, Breakfast, Medium, Vegetarian  
+Onion Oothappam, 65, South Indian, Breakfast, Medium, Vegetarian  
+Onion Dosai, 60, South Indian, Breakfast, Medium, Vegetarian  
+Ghee Roast, 65, South Indian, Breakfast, Mild, Vegetarian  
+Paneer Dosai, 65, South Indian, Breakfast, Medium, Vegetarian  
+Dosai Of The Day, 65, South Indian, Breakfast, Varies, Vegetarian  
+Veg Briyani, 50, South Indian, Lunch, Spicy, Vegetarian  
+Meals, 90, South Indian, Lunch, Medium, Vegetarian  
+Tea, 10, Beverage, Any, None, Vegetarian  
+Filter Coffee, 20, Beverage, Any, None, Vegetarian  
+Horlicks, 30, Beverage, Any, None, Vegetarian  
+Boost, 30, Beverage, Any, None, Vegetarian  
+Bournvita, 30, Beverage, Any, None, Vegetarian  
+Hot Chocolate, 25, Beverage, Any, None, Vegetarian  
+Expresso, 15, Beverage, Any, None, Vegetarian  
+Lemon Tea, 15, Beverage, Any, None, Vegetarian  
+Green Tea, 15, Beverage, Any, None, Vegetarian  
+Hot Badham Milk, 30, Beverage, Any, None, Vegetarian  
+Cappuccino, 40, Beverage, Any, None, Vegetarian  
+Tomato Dosai, 70, South Indian, Breakfast, Mild, Vegetarian  
+Palakkai Dosai, 70, South Indian, Breakfast, Medium, Vegetarian  
+Broccoli Dosai, 75, South Indian, Breakfast, Mild, Vegetarian  
+Set Dosai Vadacurry, 60, South Indian, Breakfast, Medium, Vegetarian  
+Cheese Mayo Dosai, 90, South Indian, Breakfast, Mild, Vegetarian  
+S Taste Oothappam, 80, South Indian, Breakfast, Medium, Vegetarian  
+Cheese Peas Dosai, 80, South Indian, Breakfast, Mild, Vegetarian  
+Cheese Peas Oothappam, 80, South Indian, Breakfast, Mild, Vegetarian  
+Cheese Paneer Dosai, 80, South Indian, Breakfast, Medium, Vegetarian  
+Cheese Mushroom Dosai, 80, South Indian, Breakfast, Medium, Vegetarian  
+Cheese Corn Dosai, 80, South Indian, Breakfast, Mild, Vegetarian  
+Cheese Corn Oothappam, 80, South Indian, Breakfast, Mild, Vegetarian  
+Cheese Gobi Dosai, 80, South Indian, Breakfast, Medium, Vegetarian  
+Ghee Gobi Dosai, 80, South Indian, Breakfast, Mild, Vegetarian  
+Ghee Podi Onion Dosai, 75, South Indian, Breakfast, Spicy, Vegetarian  
+Mysore Masala Dosai, 70, South Indian, Breakfast, Spicy, Vegetarian  
+Gobi Dosai, 65, South Indian, Breakfast, Medium, Vegetarian  
+Brinjal Kosthu Dosai, 70, South Indian, Breakfast, Spicy, Vegetarian  
+Veg Oothappam, 60, South Indian, Breakfast, Mild, Vegetarian  
+Ghee Masala Dosai, 70, South Indian, Breakfast, Mild, Vegetarian  
+Ghee Onion Podi Oothappam, 75, South Indian, Breakfast, Spicy, Vegetarian  
+Ghee Podi Oothappam, 70, South Indian, Breakfast, Spicy, Vegetarian  
+Ghee Podi Dosai, 70, South Indian, Breakfast, Spicy, Vegetarian  
+Ghee Onion Dosai, 70, South Indian, Breakfast, Medium, Vegetarian  
+Ghee Onion Oothappam, 70, South Indian, Breakfast, Medium, Vegetarian  
+Ghee Paneer Dosai, 75, South Indian, Breakfast, Medium, Vegetarian  
+Ghee Mushroom Dosai, 75, South Indian, Breakfast, Medium, Vegetarian  
+Ghee Oothappam, 70, South Indian, Breakfast, Mild, Vegetarian  
+Chilly Garlic Dosai, 65, South Indian, Breakfast, Spicy, Vegetarian  
+Babycorn Dosai, 70, South Indian, Breakfast, Mild, Vegetarian  
+Podi Oothappam, 60, South Indian, Breakfast, Spicy, Vegetarian  
+Podi Onion Oothappam, 75, South Indian, Breakfast, Spicy, Vegetarian  
+Mushroom Masala Dosai, 80, South Indian, Breakfast, Medium, Vegetarian  
+Cheese Podi Onion Dosai, 80, South Indian, Breakfast, Spicy, Vegetarian  
+Pizza Dosai, 80, South Indian, Breakfast, Medium, Vegetarian  
+Ghee Onion Rava, 80, South Indian, Breakfast, Medium, Vegetarian  
+Rava Masala, 70, South Indian, Breakfast, Medium, Vegetarian  
+Ghee Rava Masala, 75, South Indian, Breakfast, Mild, Vegetarian  
+Onion Rava Dosai, 65, South Indian, Breakfast, Medium, Vegetarian  
+Ghee Rava, 70, South Indian, Breakfast, Mild, Vegetarian  
+Cheese Rava Masala, 80, South Indian, Breakfast, Medium, Vegetarian  
+Chapathy, 40, Indian, Dinner, Mild, Vegetarian  
+Parotta, 35, Indian, Dinner, Medium, Vegetarian  `;
+
+  function parse(raw){
+    return raw.split(/\n+/).map(l=>l.trim()).filter(Boolean).map(line=>{
+      const parts = line.replace(/\s{2,}/g,' ').split(',').map(s=>s.trim());
+      const [name,p,cuisine,meal,spice,diet] = parts;
+      return { id: Math.random().toString(36).slice(2), name, price: Number(p), cuisine, meal, spice, diet };
+    });
+  }
+  const ITEMS = parse(RAW);
+
+  // ===== Elements =====
+  const budget = document.getElementById('budget');
+  const modeSel = document.getElementById('mode');
+  const winner = document.getElementById('winner');
+  const tblBody = document.querySelector('#tbl tbody');
+  const count = document.getElementById('count');
+  const eligBudget = document.getElementById('eligBudget');
+  const fCuisine = document.getElementById('fCuisine');
+  const fMeal = document.getElementById('fMeal');
+  const fSpice = document.getElementById('fSpice');
+  const fDiet = document.getElementById('fDiet');
+  const btnReset = document.getElementById('btnReset');
+  const btnSpin = document.getElementById('btnSpin');
+  const btnSaveHtml = document.getElementById('btnSaveHtml');
+
+  // ===== Filters setup =====
+  function unique(arr, key){ return Array.from(new Set(arr.map(x=>x[key]).filter(Boolean))) }
+  function fillSelect(sel, values, label){ sel.innerHTML = `<option value="">${label}: Any</option>` + values.map(v=>`<option>${v}</option>`).join('') }
+  fillSelect(fCuisine, unique(ITEMS,'cuisine'), 'Cuisine');
+  fillSelect(fMeal, unique(ITEMS,'meal'), 'Meal');
+  fillSelect(fSpice, unique(ITEMS,'spice'), 'Spice');
+  fillSelect(fDiet, unique(ITEMS,'diet'), 'Diet');
+
+  function applyFilters(){
+    const b = +budget.value||0;
+    eligBudget.textContent = `₹${b.toFixed(0)}`;
+    const list = ITEMS.filter(it=>
+      (!fCuisine.value || it.cuisine===fCuisine.value) &&
+      (!fMeal.value || it.meal===fMeal.value) &&
+      (!fSpice.value || it.spice===fSpice.value) &&
+      (!fDiet.value || it.diet===fDiet.value)
+    );
+    renderTable(list, b);
+    return list;
+  }
+
+  function renderTable(list, b){
+    tblBody.innerHTML='';
+    const sorted = list.slice().sort((a,b2)=>a.price-b2.price);
+    for(const it of sorted){
+      const tr=document.createElement('tr');
+      tr.innerHTML = `<td>${it.name}</td><td>₹${it.price}</td><td>${[it.cuisine,it.meal,it.spice,it.diet].filter(Boolean).join(' • ')}</td><td>${it.price<=b?`<span class='pill ok'>Yes</span>`:`<span class='pill no'>No</span>`}</td>`;
+      tblBody.appendChild(tr);
+    }
+    count.textContent = list.length;
+  }
+
+  function randPick(arr){ return arr[Math.floor(Math.random()*arr.length)] }
+  function chooseCombo(items, k, budget){
+    const eligible = items.filter(i=>i.price<=budget);
+    if(!eligible.length) return null;
+    const res=[]; // random attempts
+    for(let tries=0; tries<800; tries++){
+      const pick=[]; const pool=[...eligible];
+      for(let j=0;j<k && pool.length;j++) pick.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
+      if(pick.length===k && pick.reduce((a,i)=>a+i.price,0)<=budget) res.push(pick);
+    }
+    return res.length? randPick(res):null;
+  }
+
+  function confettiBurst(){ const duration=800; const end=Date.now()+duration; (function frame(){ confetti({particleCount:20, spread:70, origin:{y:0.2}}); if(Date.now()<end) requestAnimationFrame(frame); })(); }
+
+  function spin(){
+    const b = +budget.value||0;
+    const filtered = applyFilters();
+    const elig = filtered.filter(i=>i.price<=b);
+    winner.innerHTML='';
+    if(modeSel.value==='single'){
+      if(!elig.length){ alert('No eligible items under budget.'); return }
+      const pick = randPick(elig);
+      showWinner([pick]);
+    } else if(modeSel.value==='combo2'){
+      const combo = chooseCombo(elig,2,b); if(!combo){ alert('No 2-item combo fits the budget.'); return } showWinner(combo);
+    } else { // combo3
+      const combo = chooseCombo(elig,3,b); if(!combo){ alert('No 3-item combo fits the budget.'); return } showWinner(combo);
+    }
+    confettiBurst();
+  }
+
+  function showWinner(arr){
+    const total = arr.reduce((a,i)=>a+i.price,0);
+    const lines = arr.map(i=>`<div>• ${i.name} — <strong>₹${i.price}</strong></div>`).join('');
+    const box=document.createElement('div'); box.className='winner';
+    box.innerHTML = `<div class='sub'>Your pick</div><div class='big'>${arr.length>1? 'Combo Selected' : arr[0].name}</div>${arr.length>1?`<div class='sub' style='margin:6px 0'>${lines}</div>`:''}<div>Total: <strong>₹${total}</strong></div>`;
+    winner.appendChild(box);
+  }
+
+  // Events
+  budget.addEventListener('input',applyFilters);
+  [fCuisine,fMeal,fSpice,fDiet].forEach(s=>s.addEventListener('change',applyFilters));
+  btnReset.addEventListener('click',()=>{[fCuisine,fMeal,fSpice,fDiet].forEach(s=>s.value=''); applyFilters();});
+  btnSpin.addEventListener('click',spin);
+
+  btnSaveHtml.addEventListener('click',()=>{ const src=document.documentElement.outerHTML; const blob=new Blob([src],{type:'text/html'}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='menu-oracle-dual-theme.html'; a.click(); URL.revokeObjectURL(url); });
+
+  // Init
+  budget.value = localStorage.getItem('mo-budget')||200;
+  budget.addEventListener('change',()=>localStorage.setItem('mo-budget', budget.value));
+  applyFilters();
+})();
+</script>
+</body>
+</html>
